@@ -16,22 +16,27 @@ Nova análise a cada 2 segundos
 
 Condições de entrada (em ordem de prioridade)
 O bot entra assim que uma destas condições é atendida:
+
 1. Spike (prioridade máxima)
 Condição: variação do score ≥ 1.5 entre duas checagens (a cada 2s)
 Interpretação: mudança rápida de direção
 Ação: entra imediatamente
+
 2. Confiança mínima
 Condição: confiança ≥ limite do modo
 Limites por modo:
 safe: 30%
 aggressive: 20%
 degen: 0% (aceita qualquer sinal)
+
 3. Deadline T-5s
 Condição: nenhuma das anteriores até T-5s
 Ação: usa o melhor sinal até então e entra
+
 4. Filtro de preço
 Condição: token ≤ 90c ($0.90)
 Se o preço estiver acima, o trade é ignorado mesmo com sinal válido.
+
 
 Os 7 indicadores da estratégia
 
