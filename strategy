@@ -1,0 +1,85 @@
+Detalhes da estratégia e momentos de entrada
+Janela de monitoramento
+Parâmetro
+Valor
+Significado
+Início do monitoramento
+T-120s
+Começa a analisar 2 minutos antes do fechamento
+Deadline
+T-5s
+Último momento para entrar
+Polling
+A cada 2s
+Nova análise a cada 2 segundos
+
+
+Condições de entrada (em ordem de prioridade)
+O bot entra assim que uma destas condições é atendida:
+1. Spike (prioridade máxima)
+Condição: variação do score ≥ 1.5 entre duas checagens (a cada 2s)
+Interpretação: mudança rápida de direção
+Ação: entra imediatamente
+2. Confiança mínima
+Condição: confiança ≥ limite do modo
+Limites por modo:
+safe: 30%
+aggressive: 20%
+degen: 0% (aceita qualquer sinal)
+3. Deadline T-5s
+Condição: nenhuma das anteriores até T-5s
+Ação: usa o melhor sinal até então e entra
+4. Filtro de preço
+Condição: token ≤ 90c ($0.90)
+Se o preço estiver acima, o trade é ignorado mesmo com sinal válido.
+
+Os 7 indicadores da estratégia
+
+1. Window Delta (peso 5–7) — principal
+O que mede: diferença entre preço atual e preço de abertura da janela 5min
+Cálculo: (preço_atual - preço_abertura) / preço_abertura × 100
+Pesos por magnitude:
+≥ 0,10% → peso 7
+≥ 0,02% → peso 5
+≥ 0,005% → peso 3
+≥ 0,001% → peso 1
+&lt; 0,001% → peso 0
+
+2. Micro Momentum (peso 2)
+O que mede: direção dos últimos 2 candles de 1min
+Lógica: compara preço atual com preço de 2 candles atrás
+Sinal: +1 se subiu, -1 se caiu
+
+3. Aceleração (peso 1,5)
+O que mede: se o momentum está aumentando ou diminuindo
+Lógica: compara o movimento do último candle com o do anterior
+Sinal: +1 se acelerando, -1 se desacelerando
+
+4. EMA 9/21 (peso 1)
+O que mede: tendência de curto prazo
+Lógica: EMA9 > EMA21 = bullish, EMA9 < EMA21 = bearish
+
+5. RSI 14 (peso 0–2)
+O que mede: extremos de compra/venda
+Lógica:
+RSI ≥ 75 → -2 (overbought, bearish)
+RSI ≤ 25 → +2 (oversold, bullish)
+Entre 25 e 75 → 0
+
+6. Volume Surge (peso 1)
+O que mede: aumento de volume
+Condição: volume médio dos últimos 3 candles ≥ 1,5× dos 3 anteriores
+Sinal: direção do último candle (+1 ou -1)
+
+7. Tick Trend (peso 2)
+O que mede: tendência em ticks em tempo real (polling a cada 2s)
+Condições: movimento ≥ 0,005% e consistência ≥ 60% ou ≤ 40%
+Sinal: +1 se maioria de ticks de alta, -1 se maioria de ticks de baixa
+
+Cálculo do score e da confiança
+Score = soma ponderada dos 7 indicadores
+       (positivo = Up, negativo = Down)
+Confiança = min(|score| / 7, 1.0)
+Score máximo teórico: ~17 (todos alinhados)
+Divisor 7: ajuste para janelas de 5min, onde o Window Delta tende a dominar
+
